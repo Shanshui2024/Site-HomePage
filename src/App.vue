@@ -35,40 +35,42 @@ const initialEntries = (): Entry[] => [
 
 const entries = ref<Entry[]>(initialEntries())
 const input = ref('')
-const dismissed = ref(false)
+const focused = ref(false)
 const history = ref<string[]>([])
 const historyIndex = ref(-1)
 const inputEl = ref<HTMLInputElement | null>(null)
 const bottomEl = ref<HTMLElement | null>(null)
 
-const query = computed(() => input.value.trim().toLowerCase())
-const suggestions = computed(() => query.value ? COMMANDS.filter(c => c.startsWith(query.value)) : [])
-const showSuggestions = computed(() => !dismissed.value && suggestions.value.length > 0)
-
-const complete = () => {
-  const list = suggestions.value
-  if (!list.length) return
-  if (list.length === 1) {
-    input.value = list[0]
-    return
-  }
-  let prefix = list[0]
-  for (const cmd of list) {
+const commonPrefix = computed(() => {
+  const q = input.value.trim().toLowerCase()
+  if (!q) return ''
+  const matches = COMMANDS.filter(c => c.startsWith(q))
+  if (!matches.length) return ''
+  let prefix = matches[0]
+  for (const cmd of matches) {
     while (!cmd.startsWith(prefix)) prefix = prefix.slice(0, -1)
   }
+  return prefix
+})
+
+const ghost = computed(() => {
+  const q = input.value.trim()
+  const prefix = commonPrefix.value
+  if (!q || !prefix.toLowerCase().startsWith(q.toLowerCase())) return ''
+  return prefix.slice(q.length)
+})
+
+const acceptGhost = () => {
+  const prefix = commonPrefix.value
   if (prefix.length > input.value.trim().length) input.value = prefix
 }
 
 const run = () => {
   const cmd = input.value.trim()
-  if (!cmd) {
-    dismissed.value = false
-    return
-  }
+  if (!cmd) return
   history.value.push(cmd)
   historyIndex.value = -1
   input.value = ''
-  dismissed.value = false
 
   if (cmd === 'clear') {
     entries.value = []
@@ -102,33 +104,28 @@ const run = () => {
   nextTick(() => bottomEl.value?.scrollIntoView({ block: 'nearest' }))
 }
 
-const pick = (cmd: string) => {
-  input.value = cmd
-  dismissed.value = false
-  inputEl.value?.focus()
-}
-
 const onKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Tab') {
+  if (event.key === 'Tab' || (event.ctrlKey && event.key.toLowerCase() === 'e')) {
     event.preventDefault()
-    complete()
+    acceptGhost()
+  } else if (event.key === 'ArrowRight' && ghost.value && inputEl.value?.selectionStart === input.value.length) {
+    event.preventDefault()
+    acceptGhost()
   } else if (event.key === 'Enter') {
     event.preventDefault()
     run()
   } else if (event.key === 'Escape') {
-    dismissed.value = true
+    input.value = ''
   } else if (event.key === 'ArrowUp') {
     event.preventDefault()
     if (!history.value.length) return
     if (historyIndex.value < history.value.length - 1) historyIndex.value++
     input.value = history.value[history.value.length - 1 - historyIndex.value]
-    dismissed.value = false
   } else if (event.key === 'ArrowDown') {
     event.preventDefault()
     if (historyIndex.value <= -1) return
     historyIndex.value--
     input.value = historyIndex.value === -1 ? '' : history.value[history.value.length - 1 - historyIndex.value]
-    dismissed.value = false
   }
 }
 
@@ -158,11 +155,14 @@ onMounted(() => {
             <span class="prompt">$</span>{{ entry.text }}
           </p>
 
-          <div v-else-if="entry.kind === 'profile'" class="out kv">
-            <template v-for="[key, value] in card.profile" :key="key">
-              <span class="kv__key">{{ key }}</span>
-              <span class="kv__val">{{ value }}</span>
-            </template>
+          <div v-else-if="entry.kind === 'profile'" class="out profile-row">
+            <img class="avatar" :src="card.avatar" :alt="`${card.profile[0][1]} 的头像`" width="56" height="56">
+            <div class="kv">
+              <template v-for="[key, value] in card.profile" :key="key">
+                <span class="kv__key">{{ key }}</span>
+                <span class="kv__val">{{ value }}</span>
+              </template>
+            </div>
           </div>
 
           <div v-else-if="entry.kind === 'about'" class="out">
@@ -212,36 +212,22 @@ onMounted(() => {
 
         <div class="input-line">
           <span class="prompt" aria-hidden="true">$</span>
-          <input
-            ref="inputEl"
-            v-model="input"
-            class="input"
-            type="text"
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck="false"
-            placeholder="输入命令，Tab 补全"
-            aria-label="输入终端命令，按 Tab 补全，按回车执行"
-            aria-autocomplete="list"
-            :aria-expanded="showSuggestions"
-            @keydown="onKeydown"
-            @input="dismissed = false"
-          >
-        </div>
-
-        <div v-if="showSuggestions" class="suggest" role="listbox" aria-label="命令补全提示">
-          <button
-            v-for="cmd in suggestions"
-            :key="cmd"
-            class="suggest__item"
-            type="button"
-            role="option"
-            :aria-selected="cmd === input.trim()"
-            @click="pick(cmd)"
-          >
-            <span class="suggest__matched">{{ cmd.slice(0, query.length) }}</span>{{ cmd.slice(query.length) }}
-          </button>
-          <span class="suggest__hint">TAB 补全 · ENTER 执行</span>
+          <span class="input-field">
+            <span class="input-mirror" aria-hidden="true"><template v-if="input">{{ input }}<span class="ghost">{{ ghost }}</span></template><span v-else-if="!focused" class="ghost">输入命令，Tab 补全</span></span>
+            <input
+              ref="inputEl"
+              v-model="input"
+              class="input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-label="输入终端命令，Tab 补全，回车执行"
+              @focus="focused = true"
+              @blur="focused = false"
+              @keydown="onKeydown"
+            >
+          </span>
         </div>
         <div ref="bottomEl"></div>
       </div>

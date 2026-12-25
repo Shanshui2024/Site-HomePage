@@ -15,6 +15,7 @@ export const card = {
   shell: 'zsh',
   path: '~/card',
   greeting: '山水小记 — 记一点代码，记一点日常。',
+  avatar: './avatar.webp',
   profile: [
     ['name', 'Shanshui-山重水复'],
     ['role', 'Python 初学者'],

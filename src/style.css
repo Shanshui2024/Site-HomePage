@@ -1,7 +1,6 @@
 :root {
   --bg: #141518;
   --surface: #17191d;
-  --surface-2: #1c1f25;
   --border: #30333b;
   --ink: #e3e0d8;
   --body: #c9c7c0;
@@ -121,6 +120,26 @@ button {
   color: var(--body);
 }
 
+.profile-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.avatar {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border: 0;
+  flex: none;
+  display: block;
+}
+
+.profile-row .kv {
+  flex: 1;
+  min-width: 0;
+}
+
 .kv {
   display: grid;
   grid-template-columns: 8ch 1fr;
@@ -201,58 +220,42 @@ button {
   margin-top: 4px;
 }
 
-.input {
+.input-field {
+  position: relative;
   flex: 1;
   min-width: 0;
+}
+
+.input-mirror {
+  display: block;
+  color: var(--ink);
+  white-space: pre;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ghost {
+  color: var(--dim);
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
   outline: none;
   background: transparent;
-  color: var(--ink);
+  color: transparent;
+  caret-color: var(--accent);
   font: inherit;
   line-height: inherit;
-  caret-color: var(--accent);
 }
 
-.input::placeholder {
-  color: var(--dim);
-}
-
-.suggest {
-  margin-top: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  padding: 6px 0 0;
-}
-
-.suggest__item {
-  display: block;
-  width: 100%;
-  padding: 3px 12px;
-  border: 0;
-  background: transparent;
-  color: var(--body);
-  text-align: left;
-  cursor: pointer;
-}
-
-.suggest__item:hover,
-.suggest__item:focus-visible {
-  background: #262a32;
-  color: var(--ink);
-}
-
-.suggest__matched {
-  color: var(--accent);
-}
-
-.suggest__hint {
-  display: block;
-  margin-top: 4px;
-  padding: 5px 12px;
-  border-top: 1px solid var(--border);
-  color: var(--dim);
-  font-size: 10.5px;
+.input::selection {
+  background: rgba(207, 161, 107, 0.3);
+  color: transparent;
 }
 
 .footer {
@@ -298,7 +301,16 @@ button {
     padding: 12px;
   }
 
-  .input {
+  .profile-row {
+    gap: 12px;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .input-line {
     font-size: 16px;
   }
 
