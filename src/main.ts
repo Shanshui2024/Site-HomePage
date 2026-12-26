@@ -1,5 +1,18 @@
 import { createApp } from 'vue'
 import App from './App.vue'
+import { services } from './config'
+import '@fontsource-variable/bricolage-grotesque'
+import '@fontsource-variable/caveat'
+import '@fontsource/ibm-plex-mono/latin-400.css'
 import './style.css'
+import './home.css'
 
 createApp(App).mount('#app')
+
+if (services.umamiId && services.umamiScript) {
+  const script = document.createElement('script')
+  script.src = services.umamiScript
+  script.dataset.websiteId = services.umamiId
+  script.defer = true
+  document.head.append(script)
+}

@@ -11,6 +11,11 @@ export interface FriendItem {
 }
 
 export const card = {
+  name: '山重水复',
+  alias: 'Shanshui',
+  since: '2025-07-29T11:15:29+08:00',
+  hello: { zh: '泥嚎，我是', en: 'Hey, I’m' },
+  signature: { zh: '写点小工具，偶尔也写写博客。', en: 'I build little tools and blog about them.' },
   host: 'shanshui@site',
   shell: 'zsh',
   path: '~/card',
@@ -22,11 +27,12 @@ export const card = {
     ['site', '山水小记 · https://shanshui.site/'],
     ['type', '个人非经营性站点']
   ],
-  about: [
-    '热爱编程，专注于 Python。',
-    '喜欢探索新技术，分享技术心得，',
-    '致力于构建高效的应用程序。'
+  profileEn: [
+    ['name', 'Shanshui'], ['role', 'Python beginner'],
+    ['site', 'Shanshui Notes · https://shanshui.site/'], ['type', 'Personal, non-commercial']
   ],
+  about: ['Python 初学者，也在慢慢学前端。', '写点小工具，偶尔把折腾的过程记在博客里。'],
+  aboutEn: ['Learning Python and finding my way around the web.', 'I build little tools and write about them on my blog.'],
   stack: ['Vue.js', 'Python', 'TypeScript', 'Next.js'],
   links: [
     { key: 'blog', value: 'https://blog.shanshui.site/', href: 'https://blog.shanshui.site/', external: true },
@@ -47,10 +53,18 @@ export const card = {
     { name: 'Minsecrus.', url: 'https://minsecrus.github.io/' },
     { name: '辞入森川', url: 'https://yuluo.xyz' }
   ] satisfies FriendItem[],
-  year: 2026,
-  owner: 'Shanshui-山重水复',
   siteName: '山水小记',
   aiLabel: '此网站为AI作品，本人还在学习前端知识',
   icp: '辽ICP备2026032899号-1',
   icpUrl: 'https://beian.miit.gov.cn/'
+}
+
+export const blog = card.links.find(link => link.key === 'blog')!
+export const mail = card.links.find(link => link.key === 'mail')!
+
+// 填入服务的公开地址和站点 ID 后重新构建。也可在 EdgeOne 中配置同名环境变量。
+export const services = {
+  waline: import.meta.env.VITE_WALINE_URL || '',
+  umamiScript: import.meta.env.VITE_UMAMI_SCRIPT || '',
+  umamiId: import.meta.env.VITE_UMAMI_ID || ''
 }

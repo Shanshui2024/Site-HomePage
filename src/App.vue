@@ -1,241 +1,112 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import { Languages, Moon, Sun, Monitor, Leaf, X, TerminalSquare, Check, Clock3, ArrowUpRight, Link2, MessageSquareText } from 'lucide-vue-next'
 import { card } from './config'
+import { lang, t, theme, effects, dark } from './preferences'
+import Home from './Home.vue'
 
-type Entry =
-  | { kind: 'command'; text: string }
-  | { kind: 'profile' }
-  | { kind: 'about' }
-  | { kind: 'stack' }
-  | { kind: 'links' }
-  | { kind: 'friends' }
-  | { kind: 'help' }
-  | { kind: 'error'; text: string }
+const Terminal = defineAsyncComponent(() => import('./Terminal.vue'))
+const Guestbook = defineAsyncComponent(() => import('./Guestbook.vue'))
+const themeOpen = ref(false)
+type Panel = 'terminal' | 'friends' | 'guestbook'
+const panel = ref<Panel | null>(null)
+const shell = ref<HTMLDialogElement>()
+const header = ref<HTMLElement>()
+const now = ref(new Date())
+const dayCount = computed(() => Math.max(0, Math.floor((now.value.getTime() - Date.parse(card.since)) / 86400000)))
+const date = computed(() => new Intl.DateTimeFormat(t('zh-CN', 'en-GB'), {
+  month: 'short', day: 'numeric', weekday: 'short'
+}).format(now.value))
+const clock = computed(() => now.value.toTimeString().slice(0, 8))
+const choices = [
+  { id: 'auto', icon: Monitor, zh: '跟随系统', en: 'System' },
+  { id: 'light', icon: Sun, zh: '浅色', en: 'Light' },
+  { id: 'dark', icon: Moon, zh: '深色', en: 'Dark' }
+] as const
 
-const COMMANDS = [
-  'cat ~/profile',
-  'cat ~/about',
-  'cat ~/stack',
-  'cat ~/links',
-  'cat ~/friends',
-  'help',
-  'clear'
-]
-
-const initialEntries = (): Entry[] => [
-  { kind: 'command', text: 'cat ~/profile' },
-  { kind: 'profile' },
-  { kind: 'command', text: 'cat ~/about' },
-  { kind: 'about' },
-  { kind: 'command', text: 'cat ~/stack' },
-  { kind: 'stack' },
-  { kind: 'command', text: 'cat ~/links' },
-  { kind: 'links' }
-]
-
-const entries = ref<Entry[]>(initialEntries())
-const input = ref('')
-const focused = ref(false)
-const history = ref<string[]>([])
-const historyIndex = ref(-1)
-const inputEl = ref<HTMLInputElement | null>(null)
-const bottomEl = ref<HTMLElement | null>(null)
-
-const commonPrefix = computed(() => {
-  const q = input.value.trim().toLowerCase()
-  if (!q) return ''
-  const matches = COMMANDS.filter(c => c.startsWith(q))
-  if (!matches.length) return ''
-  let prefix = matches[0]
-  for (const cmd of matches) {
-    while (!cmd.startsWith(prefix)) prefix = prefix.slice(0, -1)
-  }
-  return prefix
-})
-
-const ghost = computed(() => {
-  const q = input.value.trim()
-  const prefix = commonPrefix.value
-  if (!q || !prefix.toLowerCase().startsWith(q.toLowerCase())) return ''
-  return prefix.slice(q.length)
-})
-
-const acceptGhost = () => {
-  const prefix = commonPrefix.value
-  if (prefix.length > input.value.trim().length) input.value = prefix
+function outside(event: Event) {
+  if (!header.value?.contains(event.target as Node)) themeOpen.value = false
 }
-
-const run = () => {
-  const cmd = input.value.trim()
-  if (!cmd) return
-  history.value.push(cmd)
-  historyIndex.value = -1
-  input.value = ''
-
-  if (cmd === 'clear') {
-    entries.value = []
-    return
-  }
-
-  const output: Entry[] = [{ kind: 'command', text: cmd }]
-  switch (cmd) {
-    case 'cat ~/profile':
-      output.push({ kind: 'profile' })
-      break
-    case 'cat ~/about':
-      output.push({ kind: 'about' })
-      break
-    case 'cat ~/stack':
-      output.push({ kind: 'stack' })
-      break
-    case 'cat ~/links':
-      output.push({ kind: 'links' })
-      break
-    case 'cat ~/friends':
-      output.push({ kind: 'friends' })
-      break
-    case 'help':
-      output.push({ kind: 'help' })
-      break
-    default:
-      output.push({ kind: 'error', text: `-zsh: command not found: ${cmd}` })
-  }
-  entries.value.push(...output)
-  nextTick(() => bottomEl.value?.scrollIntoView({ block: 'nearest' }))
-}
-
-const onKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Tab' || (event.ctrlKey && event.key.toLowerCase() === 'e')) {
+function keys(event: KeyboardEvent) {
+  if (event.key === 'Escape') themeOpen.value = false
+  if (event.code === 'Backquote' && !event.ctrlKey && !event.metaKey && !event.altKey &&
+      !(event.target as HTMLElement).closest('input, textarea, [contenteditable], dialog')) {
     event.preventDefault()
-    acceptGhost()
-  } else if (event.key === 'ArrowRight' && ghost.value && inputEl.value?.selectionStart === input.value.length) {
-    event.preventDefault()
-    acceptGhost()
-  } else if (event.key === 'Enter') {
-    event.preventDefault()
-    run()
-  } else if (event.key === 'Escape') {
-    input.value = ''
-  } else if (event.key === 'ArrowUp') {
-    event.preventDefault()
-    if (!history.value.length) return
-    if (historyIndex.value < history.value.length - 1) historyIndex.value++
-    input.value = history.value[history.value.length - 1 - historyIndex.value]
-  } else if (event.key === 'ArrowDown') {
-    event.preventDefault()
-    if (historyIndex.value <= -1) return
-    historyIndex.value--
-    input.value = historyIndex.value === -1 ? '' : history.value[history.value.length - 1 - historyIndex.value]
+    open('terminal')
   }
 }
-
+const timer = window.setInterval(() => { now.value = new Date() }, 1000)
 onMounted(() => {
-  if (window.matchMedia('(pointer: fine)').matches) inputEl.value?.focus()
+  document.addEventListener('pointerdown', outside)
+  document.addEventListener('focusin', outside)
+  document.addEventListener('keydown', keys)
 })
+onUnmounted(() => {
+  clearInterval(timer)
+  document.removeEventListener('pointerdown', outside)
+  document.removeEventListener('focusin', outside)
+  document.removeEventListener('keydown', keys)
+})
+async function open(view: Panel) {
+  themeOpen.value = false
+  panel.value = view
+  await nextTick()
+  shell.value?.showModal()
+}
+const title = computed(() => panel.value === 'friends' ? t('友链', 'Friends') : t('留言板', 'Guestbook'))
+watchEffect(() => { document.title = `${card.siteName} · ${card.alias} / ${card.name}` })
 </script>
 
 <template>
-  <div class="wrap">
-    <section class="terminal" aria-label="个人信息名片">
-      <div class="terminal__bar">
-        <span>{{ card.host }}: {{ card.path }}</span>
-        <span>{{ card.shell }} · UTF-8</span>
-      </div>
-
-      <div class="terminal__body">
-        <p class="comment"># {{ card.greeting }}</p>
-
-        <div
-          v-for="(entry, index) in entries"
-          :key="index"
-          class="entry"
-          :style="{ animationDelay: index < 8 ? index * 45 + 'ms' : '0ms' }"
-        >
-          <p v-if="entry.kind === 'command'" class="cmd">
-            <span class="prompt">$</span>{{ entry.text }}
-          </p>
-
-          <div v-else-if="entry.kind === 'profile'" class="out profile-row">
-            <img class="avatar" :src="card.avatar" :alt="`${card.profile[0][1]} 的头像`" width="56" height="56">
-            <div class="kv">
-              <template v-for="[key, value] in card.profile" :key="key">
-                <span class="kv__key">{{ key }}</span>
-                <span class="kv__val">{{ value }}</span>
-              </template>
-            </div>
+  <div class="site">
+    <main class="card" aria-labelledby="name">
+      <header ref="header" class="card-head">
+        <div class="brand"><span class="pixel" aria-hidden="true"></span>{{ card.siteName }}</div>
+        <div class="tools">
+          <button class="icon" :aria-label="t('Switch to English', '切换到中文')" :title="t('Switch to English', '切换到中文')" @click="lang = lang === 'zh' ? 'en' : 'zh'; themeOpen = false"><Languages /></button>
+          <button class="icon" :aria-label="t('外观', 'Theme')" :title="t('外观', 'Theme')" :aria-expanded="themeOpen" @click="themeOpen = !themeOpen">
+            <Moon v-if="dark" /><Sun v-else />
+          </button>
+          <button class="icon power" :aria-label="t('省电模式', 'Low power mode')" :title="t('省电模式', 'Low power mode')" :aria-pressed="effects === 'lite'"
+            @click="effects = effects === 'lite' ? 'full' : 'lite'; themeOpen = false"><Leaf /></button>
+          <div v-if="themeOpen" class="popup">
+            <button v-for="choice in choices" :key="choice.id" :aria-pressed="theme === choice.id" @click="theme = choice.id; themeOpen = false">
+              <component :is="choice.icon" :size="17" />{{ choice[lang] }}<Check v-if="theme === choice.id" :size="16" />
+            </button>
           </div>
-
-          <div v-else-if="entry.kind === 'about'" class="out">
-            <p v-for="line in card.about" :key="line" class="about-line">{{ line }}</p>
-          </div>
-
-          <div v-else-if="entry.kind === 'stack'" class="out stack">
-            <span v-for="item in card.stack" :key="item">{{ item }}</span>
-          </div>
-
-          <div v-else-if="entry.kind === 'links'" class="out links">
-            <a
-              v-for="item in card.links"
-              :key="item.key"
-              class="link"
-              :href="item.href"
-              :target="item.external ? '_blank' : undefined"
-              :rel="item.external ? 'noopener noreferrer' : undefined"
-            >
-              <span class="link__key">{{ item.key }}</span>
-              <span class="link__arrow" aria-hidden="true">-&gt;</span>
-              <span class="link__value">{{ item.value }}</span>
-            </a>
-          </div>
-
-          <div v-else-if="entry.kind === 'friends'" class="out links">
-            <a
-              v-for="item in card.friends"
-              :key="item.url"
-              class="link link--friend"
-              :href="item.url"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span class="link__key">{{ item.name }}</span>
-              <span class="link__arrow" aria-hidden="true">-&gt;</span>
-              <span class="link__value">{{ item.url.replace(/^https?:\/\//, '') }}</span>
-            </a>
-          </div>
-
-          <div v-else-if="entry.kind === 'help'" class="out stack">
-            <span v-for="cmd in COMMANDS" :key="cmd">{{ cmd }}</span>
-          </div>
-
-          <p v-else-if="entry.kind === 'error'" class="out error">{{ entry.text }}</p>
         </div>
-
-        <div class="input-line">
-          <span class="prompt" aria-hidden="true">$</span>
-          <span class="input-field">
-            <span class="input-mirror" aria-hidden="true"><template v-if="input">{{ input }}<span class="ghost">{{ ghost }}</span></template><span v-else-if="!focused" class="ghost">输入命令，Tab 补全</span></span>
-            <input
-              ref="inputEl"
-              v-model="input"
-              class="input"
-              type="text"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              aria-label="输入终端命令，Tab 补全，回车执行"
-              @focus="focused = true"
-              @blur="focused = false"
-              @keydown="onKeydown"
-            >
-          </span>
+      </header>
+      <Home />
+      <footer class="card-foot">
+        <div class="extras">
+          <button @click="open('friends')"><Link2 :size="18" />{{ t('友链', 'Friends') }}</button>
+          <button @click="open('guestbook')"><MessageSquareText :size="17" />{{ t('留言板', 'Guestbook') }}</button>
         </div>
-        <div ref="bottomEl"></div>
-      </div>
-    </section>
-
-    <footer class="footer">
-      <span class="footer__ai">{{ card.aiLabel }}</span>
+        <time class="clock" :datetime="now.toISOString()" :title="t('本站已运行 ', 'Site age: ') + dayCount + t(' 天', ' days')">
+          <Clock3 :size="15" />{{ clock }}<span>{{ date }}</span>
+        </time>
+        <button class="icon" :title="t('终端', 'Terminal')" :aria-label="t('终端', 'Terminal')" @click="open('terminal')"><TerminalSquare :size="16" /></button>
+      </footer>
+    </main>
+    <footer class="credits">
+      <span>© {{ now.getFullYear() }} {{ card.alias }}</span>
       <a :href="card.icpUrl" target="_blank" rel="noopener noreferrer">{{ card.icp }}</a>
+      <small>{{ t(card.aiLabel, 'Made with AI while I learn frontend development.') }}</small>
     </footer>
+    <dialog ref="shell" :aria-label="panel === 'terminal' ? 'Terminal' : title" @click.self="shell?.close()" @close="panel = null">
+      <Terminal v-if="panel === 'terminal'" @close="shell?.close()" />
+      <div v-else-if="panel" class="panel">
+        <header>
+          <h2>{{ title }}</h2>
+          <button class="icon" :aria-label="t('关闭', 'Close')" @click="shell?.close()"><X :size="22" /></button>
+        </header>
+        <div v-if="panel === 'friends'" class="friends">
+          <a v-for="item in card.friends" :key="item.url" :href="item.url" target="_blank" rel="noopener noreferrer">
+            {{ item.name }}<ArrowUpRight :size="18" />
+          </a>
+        </div>
+        <Guestbook v-else />
+      </div>
+    </dialog>
   </div>
 </template>
