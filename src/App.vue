@@ -1,16 +1,29 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watchEffect } from 'vue'
-import { Languages, Moon, Sun, Monitor, Leaf, X, TerminalSquare, Check, Clock3, ArrowUpRight, Link2, MessageSquareText } from 'lucide-vue-next'
-import { card } from './config'
+import { Languages, Moon, Sun, Monitor, Leaf, X, TerminalSquare, Check, Clock3, Link2, MessageSquareText, FolderCode, ArrowUpRight, Gamepad2, Clapperboard } from 'lucide-vue-next'
+import { card, github } from './config'
 import { lang, t, theme, effects, dark } from './preferences'
 import Home from './Home.vue'
+import ProjectGallery from './ProjectGallery.vue'
+import Favorites from './Favorites.vue'
+import FriendBook from './FriendBook.vue'
+import Guestbook from './Guestbook.vue'
 
 const Terminal = defineAsyncComponent(() => import('./Terminal.vue'))
-const Guestbook = defineAsyncComponent(() => import('./Guestbook.vue'))
 const themeOpen = ref(false)
-type Panel = 'terminal' | 'friends' | 'guestbook'
+const sections = {
+  projects: { zh: '项目', en: 'Projects', icon: FolderCode },
+  friends: { zh: '友链', en: 'Friends', icon: Link2 },
+  games: { zh: '游戏', en: 'Games', icon: Gamepad2 },
+  anime: { zh: '番剧', en: 'Anime', icon: Clapperboard },
+  guestbook: { zh: '留言板', en: 'Guestbook', icon: MessageSquareText }
+}
+type Panel = 'terminal' | keyof typeof sections
 const panel = ref<Panel | null>(null)
+const favorites = computed(() => panel.value === 'games' || panel.value === 'anime')
+const section = computed(() => panel.value && panel.value !== 'terminal' ? sections[panel.value] : null)
 const shell = ref<HTMLDialogElement>()
+const closing = ref(false)
 const header = ref<HTMLElement>()
 const now = ref(new Date())
 const dayCount = computed(() => Math.max(0, Math.floor((now.value.getTime() - Date.parse(card.since)) / 86400000)))
@@ -52,8 +65,19 @@ async function open(view: Panel) {
   panel.value = view
   await nextTick()
   shell.value?.showModal()
+  shell.value?.scrollTo(0, 0)
 }
-const title = computed(() => panel.value === 'friends' ? t('友链', 'Friends') : t('留言板', 'Guestbook'))
+async function closePanel() {
+  const dialog = shell.value
+  if (!dialog?.open || closing.value) return
+  closing.value = true
+  await nextTick()
+  // Keep the dialog modal until its exit finishes, including when motion is disabled mid-animation.
+  await Promise.allSettled(dialog.getAnimations().map(animation => animation.finished))
+  dialog.close()
+  panel.value = null
+  closing.value = false
+}
 watchEffect(() => { document.title = `${card.siteName} · ${card.alias} / ${card.name}` })
 </script>
 
@@ -79,8 +103,9 @@ watchEffect(() => { document.title = `${card.siteName} · ${card.alias} / ${card
       <Home />
       <footer class="card-foot">
         <div class="extras">
-          <button @click="open('friends')"><Link2 :size="18" />{{ t('友链', 'Friends') }}</button>
-          <button @click="open('guestbook')"><MessageSquareText :size="17" />{{ t('留言板', 'Guestbook') }}</button>
+          <button v-for="(item, view) in sections" :key="view" aria-haspopup="dialog" @click="open(view)">
+            <component :is="item.icon" :size="18" />{{ item[lang] }}
+          </button>
         </div>
         <time class="clock" :datetime="now.toISOString()" :title="t('本站已运行 ', 'Site age: ') + dayCount + t(' 天', ' days')">
           <Clock3 :size="15" />{{ clock }}<span>{{ date }}</span>
@@ -89,22 +114,25 @@ watchEffect(() => { document.title = `${card.siteName} · ${card.alias} / ${card
       </footer>
     </main>
     <footer class="credits">
-      <span>© {{ now.getFullYear() }} {{ card.alias }}</span>
+      <span>© {{ now.getFullYear() }} {{ card.alias }}-{{ card.name }}</span>
       <a :href="card.icpUrl" target="_blank" rel="noopener noreferrer">{{ card.icp }}</a>
       <small>{{ t(card.aiLabel, 'Made with AI while I learn frontend development.') }}</small>
     </footer>
-    <dialog ref="shell" :aria-label="panel === 'terminal' ? 'Terminal' : title" @click.self="shell?.close()" @close="panel = null">
-      <Terminal v-if="panel === 'terminal'" @close="shell?.close()" />
-      <div v-else-if="panel" class="panel">
+    <dialog ref="shell" :class="{ closing }" :aria-label="section?.[lang] ?? 'Terminal'"
+      @click.self="closePanel" @cancel.prevent="closePanel">
+      <Terminal v-if="panel === 'terminal'" @close="closePanel" />
+      <div v-else-if="section" class="panel" :class="{ 'friend-panel': panel === 'friends', 'project-panel': panel === 'projects', 'favorites-panel': favorites }">
         <header>
-          <h2>{{ title }}</h2>
-          <button class="icon" :aria-label="t('关闭', 'Close')" @click="shell?.close()"><X :size="22" /></button>
-        </header>
-        <div v-if="panel === 'friends'" class="friends">
-          <a v-for="item in card.friends" :key="item.url" :href="item.url" target="_blank" rel="noopener noreferrer">
-            {{ item.name }}<ArrowUpRight :size="18" />
+          <h2>{{ section[lang] }}</h2>
+          <span v-if="(panel === 'friends' || favorites) && lang === 'zh'" class="hand" aria-hidden="true">{{ section.en }}</span>
+          <a v-if="panel === 'projects'" class="all-repos" :href="`${github.href}?tab=repositories`" target="_blank" rel="noopener noreferrer">
+            {{ t('全部仓库', 'All repos') }}<ArrowUpRight :size="16" />
           </a>
-        </div>
+          <button class="icon" :aria-label="t('关闭', 'Close')" @click="closePanel"><X :size="22" /></button>
+        </header>
+        <ProjectGallery v-if="panel === 'projects'" />
+        <FriendBook v-else-if="panel === 'friends'" />
+        <Favorites v-else-if="panel === 'games' || panel === 'anime'" :kind="panel" />
         <Guestbook v-else />
       </div>
     </dialog>

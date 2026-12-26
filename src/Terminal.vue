@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { card } from './config'
+import { loadFriendGroups } from './friends'
 import { lang, t } from './preferences'
 import { X } from 'lucide-vue-next'
 
 const emit = defineEmits<{ close: [] }>()
+const friendGroups = loadFriendGroups()
 
 type Entry =
   | { kind: 'command'; text: string }
@@ -195,18 +197,15 @@ onMounted(() => {
           </div>
 
           <div v-else-if="entry.kind === 'friends'" class="out links">
-            <a
-              v-for="item in card.friends"
-              :key="item.url"
-              class="link link--friend"
-              :href="item.url"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span class="link__key">{{ item.name }}</span>
-              <span class="link__arrow" aria-hidden="true">-&gt;</span>
-              <span class="link__value">{{ item.url.replace(/^https?:\/\//, '') }}</span>
-            </a>
+            <template v-for="group in friendGroups" :key="group.en">
+              <span class="comment"># {{ group[lang] }}</span>
+              <a v-for="item in group.items" :key="item.url" class="link link--friend"
+                :href="item.url" target="_blank" rel="noopener noreferrer">
+                <span class="link__key">{{ item.name }}</span>
+                <span class="link__arrow" aria-hidden="true">-&gt;</span>
+                <span class="link__value">{{ item.url.replace(/^https?:\/\//, '') }}</span>
+              </a>
+            </template>
           </div>
 
           <div v-else-if="entry.kind === 'help'" class="out stack">

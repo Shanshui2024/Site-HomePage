@@ -8,6 +8,7 @@ export interface LinkItem {
 export interface FriendItem {
   name: string
   url: string
+  avatar?: string
 }
 
 export const card = {
@@ -42,16 +43,18 @@ export const card = {
     { key: 'mail', value: '3381734705@qq.com', href: 'mailto:3381734705@qq.com', external: false }
   ] satisfies LinkItem[],
   friends: [
-    { name: '山水画路社区', url: 'https://org.shanshui.site/' },
+    { name: 'Cay的小屋', url: 'https://www.caynet.cn/', avatar: './friends/cay.webp' },
+    { name: 'Shuakami | 速冻饺子', url: 'https://sdjz.wiki/', avatar: './friends/shuakami.webp' },
+    { name: 'XiaoXian', url: 'https://xiaoxian.org/', avatar: './friends/xiaoxian.webp' },
+    { name: '幻歆的博客', url: 'https://blog.huanxinbot.com/', avatar: './friends/huanxin.webp' },
+    { name: 'Minsecrus.', url: 'https://minsecrus.github.io/', avatar: './friends/minsecrus.webp' },
+    { name: '辞入森川', url: 'https://yuluo.xyz', avatar: './friends/yuluo.webp' }
+  ] satisfies FriendItem[],
+  organizations: [
+    { name: '山水画路社区', url: 'https://org.shanshui.site/', avatar: './friends/shanshui.webp' },
     { name: '穸阑隐阁文学社', url: 'https://xlyg.fun/' },
-    { name: 'Cay的小屋', url: 'https://www.caynet.cn/' },
-    { name: 'Shuakami | 速冻饺子', url: 'https://sdjz.wiki/' },
-    { name: 'XiaoXian', url: 'https://xiaoxian.org/' },
-    { name: '幻歆的博客', url: 'https://blog.huanxinbot.com/' },
-    { name: 'Uapis', url: 'https://uapis.cn/' },
-    { name: 'AxT', url: 'https://www.axtn.net/' },
-    { name: 'Minsecrus.', url: 'https://minsecrus.github.io/' },
-    { name: '辞入森川', url: 'https://yuluo.xyz' }
+    { name: 'Uapis', url: 'https://uapis.cn/', avatar: './friends/uapis.webp' },
+    { name: 'AxT', url: 'https://www.axtn.net/', avatar: './friends/axt.webp' }
   ] satisfies FriendItem[],
   siteName: '山水小记',
   aiLabel: '此网站为AI作品，本人还在学习前端知识',
@@ -60,6 +63,7 @@ export const card = {
 }
 
 export const blog = card.links.find(link => link.key === 'blog')!
+export const github = card.links.find(link => link.key === 'github')!
 export const mail = card.links.find(link => link.key === 'mail')!
 
 // 填入服务的公开地址和站点 ID 后重新构建。也可在 EdgeOne 中配置同名环境变量。

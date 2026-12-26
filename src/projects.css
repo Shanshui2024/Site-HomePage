@@ -1,0 +1,221 @@
+dialog:has(.project-panel) {
+  width: min(916px, 92%);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  box-shadow: 0 20px 72px #07142340;
+}
+.panel.project-panel { padding: 0 36px; }
+.panel.project-panel header {
+  min-height: 70px;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.project-panel .all-repos {
+  display: flex; gap: 4px; align-items: center; margin: 0 18px 0 auto;
+  color: var(--body); font-size: 13px;
+}
+.project-panel .all-repos:hover, .project-actions a:hover { color: var(--blue); }
+.project-panel header .icon { margin-right: -9px; }
+
+/* One shared grid track keeps the dialog steady as the copy and artwork change. */
+.project-stage { display: grid; touch-action: pan-y pinch-zoom; }
+.project {
+  grid-area: 1 / 1; display: grid; align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: 6%;
+  min-width: 0; min-height: 408px; padding: 38px 0;
+  visibility: hidden; opacity: 0;
+  transition: opacity .15s, visibility .15s;
+}
+.project.active { visibility: visible; opacity: 1; transition-duration: .3s; }
+.projects { --entry: 22px; }
+.projects.backwards { --entry: -22px; }
+.project.active .project-info { animation: project-enter .45s cubic-bezier(.2,.8,.2,1) backwards; }
+.project.active .project-preview { animation: project-enter .48s .05s cubic-bezier(.2,.8,.2,1) backwards; }
+@keyframes project-enter {
+  from { opacity: 0; transform: translateY(var(--entry)); }
+}
+.project-info h3 { font-size: 40px; line-height: 1.12; font-weight: 500; overflow-wrap: anywhere; }
+.project-lead { font-size: 16px; margin: 20px 0 9px; text-wrap: pretty; }
+.project-summary { font-size: 15px; line-height: 1.8; color: var(--muted); text-wrap: pretty; }
+.project-stack {
+  display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; padding: 0;
+  margin-top: 24px; font: 13px/1.5 var(--mono); color: var(--muted);
+}
+.project-actions { display: flex; align-items: center; gap: 25px; margin-top: 22px; }
+.project-actions a {
+  display: flex; align-items: center; gap: 6px; min-height: 30px; font-size: 14px;
+  border-bottom: 1px solid var(--line); transition: border-color .2s, color .2s;
+}
+.project-actions a:hover { border-color: currentColor; }
+.project-actions :is(.project-demo, .project-docs) { color: var(--blue); }
+.project-actions svg { font-size: 16px; }
+
+.project-preview {
+  position: relative; isolation: isolate; margin: 0; padding: 22px 14px;
+  display: grid; align-content: center; justify-items: center; min-width: 0;
+}
+.project-preview::before {
+  content: ''; position: absolute; inset: -15px -15px 0; z-index: -1;
+  background: radial-gradient(circle, currentColor 1px, transparent 1.15px) 0 0 / 6px 6px;
+  color: var(--muted); opacity: .38;
+  mask-image: radial-gradient(ellipse, #000 46%, transparent 74%);
+}
+.project-preview figcaption {
+  position: absolute; top: calc(100% - 5px); background: var(--surface);
+  color: var(--muted); font: 12px/1.5 var(--mono); padding: 0 8px;
+}
+.project-image {
+  display: block; max-width: 100%; position: relative;
+  transition: transform .32s cubic-bezier(.2,.75,.2,1);
+}
+.project-image img {
+  max-width: 100%; max-height: 300px; display: block;
+  border-radius: 4px; filter: drop-shadow(0 8px 12px #06203e28);
+}
+.project-image svg {
+  position: absolute; right: 6px; bottom: 6px; opacity: 0;
+  color: white; background: #090e18db; padding: 6px; box-sizing: content-box; border-radius: 4px;
+  transition: opacity .2s;
+}
+.project-image:is(:hover,:focus-visible) svg { opacity: 1; }
+.project-image:is(:hover,:focus-visible) { transform: translateY(-3px); }
+
+/* Resolve the actual preview from a dot screen on each page turn. */
+@property --screen-dot {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 5px;
+}
+:root:not(.quiet) .project.active .project-preview > :first-child {
+  mask: radial-gradient(circle, #000 var(--screen-dot, 5px), transparent calc(var(--screen-dot, 5px) + .5px)) 0 0 / 6px 6px;
+  mask-clip: no-clip;
+  animation: project-resolve .42s ease-out backwards;
+}
+@keyframes project-resolve {
+  from { --screen-dot: 1px; }
+}
+
+.plugin-example, .install-output {
+  width: 100%; color: #f2f5fa; background: #10131b; border-radius: 4px;
+  box-shadow: 0 8px 22px #06203e28; font: 13px/1.5 var(--mono);
+}
+.plugin-example { min-width: 0; padding: 0 18px; }
+.plugin-example div { display: flex; align-items: center; gap: 10px; padding: 13px 0; }
+.plugin-example div:first-child { color: #b7c3d8; border-bottom: 1px solid #303745; }
+.plugin-example div:last-child { border-top: 1px solid #303745; }
+.plugin-example svg { color: #8599bc; }
+.plugin-example .fa-python { font-size: 16px; color: #ffd568; }
+.plugin-example pre { margin: 0; padding: 22px 0; font: inherit; line-height: 2; white-space: pre-wrap; }
+.plugin-example code { font: inherit; }
+.plugin-example span { color: #83bcff; }
+.plugin-example em { font-style: normal; color: #9fe4b9; }
+.plugin-example b { font-weight: 400; color: #d0a6ff; }
+.install-output { padding: 26px 20px; }
+.install-output div { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }
+.install-output p { line-height: 2.2; }
+.install-output span { color: #83b9ff; }
+.project.active .install-output p { animation: log-in .4s calc(var(--line-index) * .08s) backwards; }
+@keyframes log-in { from { opacity: 0; transform: translateY(5px); } }
+
+.project-nav {
+  display: flex; align-items: center; gap: 6px; min-height: 72px;
+  border-top: 1px solid var(--line);
+}
+.project-index { display: flex; flex: 1; min-width: 0; align-self: stretch; flex-wrap: wrap; }
+.project-index button {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  flex: 1; min-height: 44px; color: var(--muted); position: relative;
+  transition: color .2s;
+}
+.project-index button::before {
+  content: ''; position: absolute; inset: -1px 0 auto; height: 2px;
+  background: var(--blue); transform: scaleX(0); transition: transform .3s;
+}
+.project-index button[aria-current]::before { transform: scaleX(1); }
+.project-index button[aria-current], .project-index button:hover { color: var(--blue); }
+.project-index span { font: 12px var(--mono); }
+.project-index b { font-size: 14px; font-weight: 550; }
+.project-index button:focus-visible { outline-offset: -4px; }
+.project-nav .icon[aria-disabled=true] { opacity: .32; background: none; color: inherit; cursor: default; }
+
+@media (max-width: 915px) {
+  .panel.project-panel { padding-inline: 24px; }
+  .project { min-height: 360px; gap: 4%; }
+  .project-info h3 { font-size: 32px; }
+  .project-lead { font-size: 15px; }
+  .project-summary { font-size: 14px; }
+  .project-stack { gap: 4px 12px; font-size: 12px; }
+  .project-preview { padding-inline: 6px; }
+  .project-index button { gap: 5px; }
+  .project-index b { font-size: 13px; }
+  .install-output { font-size: 11px; padding: 22px 12px; }
+}
+@media (min-width: 756px) and (max-height: 650px) {
+  .panel.project-panel header, .project-nav { min-height: 54px; }
+  .project { min-height: 0; padding-block: 16px; }
+  .project-image img { max-height: 45dvh; }
+  .project-stack, .project-actions { margin-top: 14px; }
+}
+@media (max-width: 755px) and (min-height: 501px), (max-width: 549px) {
+  dialog:has(.project-panel) { width: min(450px, 92%); max-height: 93dvh; }
+  .panel.project-panel { padding-inline: 20px; }
+  .panel.project-panel header { min-height: 56px; }
+  .project-panel h2 { font-size: 21px; }
+  .project {
+    grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr;
+    gap: 22px; padding-block: 20px; align-items: start;
+  }
+  .project-info h3 { font-size: 31px; }
+  .project-lead { margin: 10px 0 6px; }
+  .project-summary { line-height: 1.65; }
+  .project-stack { margin-top: 14px; }
+  .project-actions { margin-top: 10px; }
+  .project-preview { grid-row: 1; height: clamp(180px, 29dvh, 250px); padding: 0 0 20px; }
+  .project-preview::before { inset: -5px -6px 10px; }
+  .project-preview figcaption { top: auto; bottom: -4px; font-size: 11px; }
+  .project-image img { max-height: clamp(160px, 29dvh - 20px, 230px); }
+  .install-output { padding: 16px; font-size: 12px; }
+  .project-index b { display: none; }
+  .project-index span { font-size: 14px; }
+  .project-nav { min-height: 56px; }
+}
+@media (max-width: 915px), (max-height: 500px) {
+  .plugin-example { padding-inline: 12px; font-size: 11px; }
+  .plugin-example div { padding-block: 10px; }
+  .plugin-example pre { padding-block: 15px; }
+}
+@media (max-width: 755px), (max-height: 500px) {
+  .install-output div { margin-bottom: 8px; }
+  .install-output p { line-height: 1.9; }
+}
+@media (max-height: 725px) and (max-width: 755px), (max-width: 360px), (max-height: 500px) {
+  .panel.project-panel { padding-inline: 14px; }
+  .project { gap: 14px; padding-block: 14px; }
+  .project-info h3 { font-size: 26px; }
+  .project-lead { font-size: 14px; margin: 6px 0 4px; }
+  .project-summary { font-size: 13px; line-height: 1.55; }
+  .project-stack { margin-top: 8px; font-size: 11px; }
+  .project-actions { margin-top: 6px; }
+  .project-preview { height: 180px; }
+  .project-image img { max-height: 160px; }
+  .plugin-example { padding-inline: 9px; font-size: 10px; }
+  .plugin-example pre { padding-block: 9px; }
+  .install-output { padding: 7px 9px; font-size: 10px; }
+  .project-nav, .panel.project-panel header { min-height: 46px; }
+}
+@media (min-width: 550px) and (max-height: 500px) {
+  dialog:has(.project-panel) { width: min(820px, 95%); max-height: 96dvh; }
+  .project { min-height: 0; padding-block: 12px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .project-preview { padding: 0 0 16px; }
+  .project-preview figcaption { top: auto; bottom: -2px; font-size: 10px; }
+  .project-panel h2 { font-size: 19px; }
+  .project-index span { display: none; }
+}
+@media (min-width: 550px) and (max-height: 365px) {
+  .project { padding-block: 6px; }
+  .project-info h3 { font-size: 23px; }
+  .project-lead { font-size: 13px; }
+  .project-summary { font-size: 12px; line-height: 1.45; }
+  .project-stack, .project-actions { margin-top: 4px; }
+  .project-nav, .panel.project-panel header { min-height: 40px; }
+}
