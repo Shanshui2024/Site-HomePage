@@ -90,7 +90,7 @@ onUnmounted(() => dialog?.removeEventListener('keydown', keydown))
           </ul>
           <div class="project-actions">
             <a v-if="project.demo" class="project-demo" :href="project.demo" target="_blank" rel="noopener noreferrer">
-              {{ t('在线使用', 'Live demo') }}<ArrowUpRight :size="16" />
+              {{ t('在线演示', 'Live demo') }}<ArrowUpRight :size="16" />
             </a>
             <a v-if="project.docs" class="project-docs" :href="project.docs" target="_blank" rel="noopener noreferrer">
               {{ t('文档', 'Docs') }}<ArrowUpRight :size="16" />

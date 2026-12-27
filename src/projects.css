@@ -175,7 +175,7 @@ dialog:has(.project-panel) {
   .project-preview figcaption { top: auto; bottom: -4px; font-size: 11px; }
   .project-image img { max-height: clamp(160px, 29dvh - 20px, 230px); }
   .install-output { padding: 16px; font-size: 12px; }
-  .project-index b { display: none; }
+  .project-index:has(> :nth-child(3)) b { display: none; }
   .project-index span { font-size: 14px; }
   .project-nav { min-height: 56px; }
 }

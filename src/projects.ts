@@ -60,6 +60,23 @@ const catalog: Project[] = [
     docs: 'https://docs.axtn.net/axtbot/'
   },
   {
+    repo: '25Cloud/TuraIDC',
+    name: '25Cloud / TuraIDC',
+    short: 'TuraIDC',
+    lead: { zh: '面向云服务商的开源业务与计费系统。', en: 'Open-source cloud billing and operations.' },
+    summary: {
+      zh: '客户付款后，系统自动开通云服务器。服务商可以在后台管理套餐、对账和处理工单。',
+      en: 'Provision servers after payment, manage plans, reconcile bills and handle support tickets.'
+    },
+    stack: ['PHP', 'Laravel', 'Vue 3'],
+    preview: {
+      image: './projects/turaidc-catalog.webp',
+      caption: { zh: '二五云 · 商品选购页', en: '25Cloud · Product catalog' }
+    },
+    demo: 'https://demo.turaidc.com/',
+    docs: 'https://docs.turaidc.com/'
+  },
+  {
     repo: 'Repo-Archive',
     hidden: true,
     name: 'Auto-Update',
