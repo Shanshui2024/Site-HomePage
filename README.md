@@ -37,12 +37,15 @@ EdgeOne Pages 选 `home_v5` 分支，根目录为仓库根目录，构建命令 
 
 ## 可选服务
 
-本地用 `.env.local`，部署时在 EdgeOne 设置同名环境变量。改完重启开发服务或重新构建。
+Waline 和 Umami 分别启用，默认都关闭。在 EdgeOne Pages 的生产环境设置下列变量后重新部署。预览环境无需配置。要在本地调试留言板，按 `.env.example` 在项目根目录创建 `.env.local`，然后重启开发服务。
 
 | 变量 | 填什么 |
 | --- | --- |
 | `VITE_WALINE_URL` | Waline 服务的公开地址。未填时展示邮件入口。所有留言固定使用 `/guestbook` 标识。 |
 | `VITE_UMAMI_SCRIPT` | Umami 统计代码中 `src` 的完整地址。 |
-| `VITE_UMAMI_ID` | 统计代码中 `data-website-id` 的值。两个 Umami 变量都填才会加载脚本。 |
+| `VITE_UMAMI_ID` | 统计代码中 `data-website-id` 的值。脚本地址和站点 ID 缺一项就不加载统计。 |
+| `VITE_UMAMI_HOSTS` | 可选。默认只统计 `shanshui.site` 和 `www.shanshui.site`。换域名时填写正式域名，用英文逗号分隔，不带协议、端口或路径。 |
 
-`VITE_` 变量会出现在浏览器中，不要放密码、管理令牌或数据库连接串。
+Umami 只在生产模式构建且访问域名匹配时加载。开发服务器、本地预览和 EdgeOne 临时预览域名默认不计入统计。
+
+`VITE_` 变量会出现在浏览器中，不要放密码、管理令牌或数据库连接串。不要把 `.env.local`、证书私钥或数据库备份放进 `public/`，该目录会直接发布。

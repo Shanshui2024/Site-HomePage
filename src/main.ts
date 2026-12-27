@@ -9,7 +9,13 @@ import './home.css'
 
 createApp(App).mount('#app')
 
-if (services.umamiId && services.umamiScript) {
+if (
+  import.meta.env.PROD &&
+  import.meta.env.MODE === 'production' &&
+  services.umamiHosts.includes(location.hostname) &&
+  services.umamiId &&
+  services.umamiScript
+) {
   const script = document.createElement('script')
   script.src = services.umamiScript
   script.dataset.websiteId = services.umamiId
