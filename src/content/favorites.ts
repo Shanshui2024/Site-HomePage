@@ -7,7 +7,7 @@ interface Favorite {
   url?: string
 }
 
-// Only the title is required. See README.md for an example.
+// 只有 title 必填。标题和短评可以是普通文字，也可以分 zh 和 en 两种语言。
 export const favorites: Record<'games' | 'anime', Favorite[]> = {
   games: [
     {

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
-import { card } from './config'
-import { loadFriendGroups } from './friends'
-import { lang, t } from './preferences'
+import { card, links, terminal } from '../content/site'
+import { loadFriendGroups } from '../friendGroups'
+import { lang, t } from '../preferences'
 import { X } from 'lucide-vue-next'
 
 const emit = defineEmits<{ close: [] }>()
@@ -146,12 +146,12 @@ onMounted(() => {
   <div class="wrap">
     <section class="terminal" :aria-label="t('个人信息名片', 'Profile')">
       <div class="terminal__bar">
-        <span>{{ card.host }}: {{ card.path }}</span>
+        <span>{{ terminal.host }}: {{ terminal.path }}</span>
         <button class="icon" :aria-label="t('关闭', 'Close')" @click="emit('close')"><X :size="18" /></button>
       </div>
 
       <div class="terminal__body">
-        <p class="comment"># {{ t(card.greeting, 'Shanshui Notes · A little code, a little life.') }}</p>
+        <p class="comment"># {{ terminal.greeting[lang] }}</p>
 
         <div
           v-for="(entry, index) in entries"
@@ -164,9 +164,9 @@ onMounted(() => {
           </p>
 
           <div v-else-if="entry.kind === 'profile'" class="out profile-row">
-            <img class="avatar" :src="card.avatar" :alt="`${card.profile[0][1]} 的头像`" width="56" height="56">
+            <img class="avatar" :src="card.avatar" :alt="card.alias" width="56" height="56">
             <div class="kv">
-              <template v-for="[key, value] in lang === 'zh' ? card.profile : card.profileEn" :key="key">
+              <template v-for="[key, value] in lang === 'zh' ? terminal.profile : terminal.profileEn" :key="key">
                 <span class="kv__key">{{ key }}</span>
                 <span class="kv__val">{{ value }}</span>
               </template>
@@ -174,23 +174,23 @@ onMounted(() => {
           </div>
 
           <div v-else-if="entry.kind === 'about'" class="out">
-            <p v-for="line in lang === 'zh' ? card.about : card.aboutEn" :key="line" class="about-line">{{ line }}</p>
+            <p v-for="line in lang === 'zh' ? terminal.about : terminal.aboutEn" :key="line" class="about-line">{{ line }}</p>
           </div>
 
           <div v-else-if="entry.kind === 'stack'" class="out stack">
-            <span v-for="item in card.stack" :key="item">{{ item }}</span>
+            <span v-for="item in terminal.stack" :key="item">{{ item }}</span>
           </div>
 
           <div v-else-if="entry.kind === 'links'" class="out links">
             <a
-              v-for="item in card.links"
-              :key="item.key"
+              v-for="(item, key) in links"
+              :key="key"
               class="link"
               :href="item.href"
               :target="item.external ? '_blank' : undefined"
               :rel="item.external ? 'noopener noreferrer' : undefined"
             >
-              <span class="link__key">{{ item.key }}</span>
+              <span class="link__key">{{ key }}</span>
               <span class="link__arrow" aria-hidden="true">-&gt;</span>
               <span class="link__value">{{ item.value }}</span>
             </a>
@@ -239,4 +239,4 @@ onMounted(() => {
   </div>
 </template>
 
-<style scoped src="./terminal.css"></style>
+<style scoped src="../styles/terminal.css"></style>

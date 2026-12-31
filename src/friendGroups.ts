@@ -1,4 +1,4 @@
-import { card, type FriendItem } from './config'
+import { friends, organizations, type FriendItem } from './content/friends'
 
 function shuffle(links: FriendItem[]) {
   const items = links.map(link => ({
@@ -15,7 +15,7 @@ function shuffle(links: FriendItem[]) {
 // Each dialog gets its own order, independent of paging and language changes.
 export function loadFriendGroups() {
   return [
-    { zh: '朋友', en: 'Friends', items: shuffle(card.friends) },
-    { zh: '组织', en: 'Organizations', items: shuffle(card.organizations) }
+    { zh: '朋友', en: 'Friends', items: shuffle(friends) },
+    { zh: '组织', en: 'Organizations', items: shuffle(organizations) }
   ].filter(group => group.items.length)
 }

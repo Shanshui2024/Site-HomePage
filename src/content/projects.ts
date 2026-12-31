@@ -13,6 +13,7 @@ interface Project {
   docs?: string
 }
 
+// 按数组顺序展示。添加 hidden: true 可以临时隐藏项目。
 const catalog: Project[] = [
   {
     repo: 'TrMenu-Generator',

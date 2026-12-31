@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 import { ArrowDown, ArrowUp, ArrowUpRight } from 'lucide-vue-next'
-import { loadFriendGroups } from './friends'
-import { lang, motion, t } from './preferences'
+import { loadFriendGroups } from '../friendGroups'
+import { lang, motion, t } from '../preferences'
 
 const columns = 2
 const perPage = 3 * columns
@@ -125,4 +125,4 @@ onUnmounted(() => dialog?.removeEventListener('keydown', keydown))
   </div>
 </template>
 
-<style src="./friends.css"></style>
+<style src="../styles/friends.css"></style>

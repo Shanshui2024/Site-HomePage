@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watchEffect } from 'vue'
 import { Languages, Moon, Sun, Monitor, Leaf, X, TerminalSquare, Check, Clock3, Link2, MessageSquareText, FolderCode, ArrowUpRight, Gamepad2, Clapperboard } from 'lucide-vue-next'
-import { card, github } from './config'
+import { card, links } from './content/site'
 import { lang, t, theme, effects, dark } from './preferences'
-import Home from './Home.vue'
-import ProjectGallery from './ProjectGallery.vue'
-import Favorites from './Favorites.vue'
-import FriendBook from './FriendBook.vue'
-import Guestbook from './Guestbook.vue'
+import Home from './components/Home.vue'
+import ProjectGallery from './components/ProjectGallery.vue'
+import Favorites from './components/Favorites.vue'
+import FriendBook from './components/FriendBook.vue'
+import Guestbook from './components/Guestbook.vue'
+import SiteFooter from './components/SiteFooter.vue'
 
-const Terminal = defineAsyncComponent(() => import('./Terminal.vue'))
+const Terminal = defineAsyncComponent(() => import('./components/Terminal.vue'))
 const themeOpen = ref(false)
 const sections = {
   projects: { zh: '项目', en: 'Projects', icon: FolderCode },
@@ -113,11 +114,7 @@ watchEffect(() => { document.title = `${card.siteName} · ${card.alias} / ${card
         <button class="icon" :title="t('终端', 'Terminal')" :aria-label="t('终端', 'Terminal')" @click="open('terminal')"><TerminalSquare :size="16" /></button>
       </footer>
     </main>
-    <footer class="credits">
-      <span>© {{ now.getFullYear() }} {{ card.alias }}-{{ card.name }}</span>
-      <a :href="card.icpUrl" target="_blank" rel="noopener noreferrer">{{ card.icp }}</a>
-      <small>{{ t(card.aiLabel, 'Made with AI while I learn frontend development.') }}</small>
-    </footer>
+    <SiteFooter :year="now.getFullYear()" />
     <dialog ref="shell" :class="{ closing }" :aria-label="section?.[lang] ?? 'Terminal'"
       @click.self="closePanel" @cancel.prevent="closePanel">
       <Terminal v-if="panel === 'terminal'" @close="closePanel" />
@@ -125,7 +122,7 @@ watchEffect(() => { document.title = `${card.siteName} · ${card.alias} / ${card
         <header>
           <h2>{{ section[lang] }}</h2>
           <span v-if="(panel === 'friends' || favorites) && lang === 'zh'" class="hand" aria-hidden="true">{{ section.en }}</span>
-          <a v-if="panel === 'projects'" class="all-repos" :href="`${github.href}?tab=repositories`" target="_blank" rel="noopener noreferrer">
+          <a v-if="panel === 'projects'" class="all-repos" :href="`${links.github.href}?tab=repositories`" target="_blank" rel="noopener noreferrer">
             {{ t('全部仓库', 'All repos') }}<ArrowUpRight :size="16" />
           </a>
           <button class="icon" :aria-label="t('关闭', 'Close')" @click="closePanel"><X :size="22" /></button>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { ArrowUpRight, Clapperboard, Gamepad2 } from 'lucide-vue-next'
-import { favorites, localize } from './favorites'
-import { lang, t } from './preferences'
+import { favorites, localize } from '../content/favorites'
+import { lang, t } from '../preferences'
 
 defineProps<{ kind: keyof typeof favorites }>()
 const failed = ref(new Set<string>())
@@ -31,4 +31,4 @@ const failed = ref(new Set<string>())
   </div>
 </template>
 
-<style src="./favorites.css"></style>
+<style src="../styles/favorites.css"></style>

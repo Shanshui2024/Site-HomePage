@@ -3,15 +3,15 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faGithub, faPython } from '@fortawesome/free-brands-svg-icons'
 import { ArrowDown, ArrowUp, ArrowUpRight, CornerDownRight, Terminal, ZoomIn } from 'lucide-vue-next'
-import { github } from './config'
-import { lang, t } from './preferences'
-import { projects } from './projects'
+import { links } from '../content/site'
+import { lang, t } from '../preferences'
+import { projects } from '../content/projects'
 
 const gallery = ref<HTMLElement>()
 const current = ref(0)
 const backwards = ref(false)
 const number = (index: number) => String(index + 1).padStart(2, '0')
-const repoUrl = (repo: string) => repo.includes('/') ? `https://github.com/${repo}` : `${github.href}/${repo}`
+const repoUrl = (repo: string) => repo.includes('/') ? `https://github.com/${repo}` : `${links.github.href}/${repo}`
 const greeting = computed(() => t('你好，我是 AxTBot！', 'Hi, I’m AxTBot!'))
 const installs = ['鸿合视频展台', '鸿合i学驱动', '希沃白板5', '希沃白板插件', 'WPS Office']
 let dialog: HTMLDialogElement | null
@@ -146,4 +146,4 @@ onUnmounted(() => dialog?.removeEventListener('keydown', keydown))
   <p v-else>{{ t('暂时没有项目。', 'No projects yet.') }}</p>
 </template>
 
-<style src="./projects.css"></style>
+<style src="../styles/projects.css"></style>
