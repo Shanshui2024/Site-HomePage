@@ -12,6 +12,7 @@ export const friends: FriendItem[] = [
   { name: '幻歆的博客', url: 'https://blog.huanxinbot.com/', avatar: './friends/huanxin.webp' },
   { name: 'Minsecrus.', url: 'https://minsecrus.github.io/', avatar: './friends/minsecrus.webp' },
   { name: '辞入森川', url: 'https://yuluo.xyz', avatar: './friends/yuluo.webp' },
+  { name: '米缸的技术站', url: 'https://miyoo.icu', avatar: './friends/migang.webp' },
 ]
 
 export const organizations: FriendItem[] = [
