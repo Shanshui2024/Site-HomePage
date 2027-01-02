@@ -15,8 +15,6 @@ export const friends: FriendItem[] = [
 ]
 
 export const organizations: FriendItem[] = [
-  { name: '山水画路社区', url: 'https://org.shanshui.site/', avatar: './friends/shanshui.webp' },
-  { name: '穸阑隐阁文学社', url: 'https://xlyg.fun/' },
   { name: 'Uapis', url: 'https://uapis.cn/', avatar: './friends/uapis.webp' },
   { name: 'AxT', url: 'https://www.axtn.net/', avatar: './friends/axt.webp' },
 ]
