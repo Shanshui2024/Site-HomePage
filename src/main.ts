@@ -6,6 +6,7 @@ import '@fontsource-variable/caveat'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import './styles/global.css'
 import './styles/home.css'
+import './styles/footer.css'
 
 createApp(App).mount('#app')
 

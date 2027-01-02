@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { ArrowUpRight, Mail, Star } from 'lucide-vue-next'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faBilibili, faGithub, faQq } from '@fortawesome/free-brands-svg-icons'
-import { card, links } from '../content/site'
+import { card, links, seo } from '../content/site'
 import { t, lang, motion } from '../preferences'
 
 const intro = computed(() => card.intro[lang.value])
@@ -30,7 +30,7 @@ const offset = computed(() => ({
   <div class="identity" :style="offset" @pointermove="move" @pointerleave="tilt = { x: 0, y: 0 }">
     <div class="portrait">
       <div class="print">
-        <img :src="card.avatar" :alt="card.alias" width="640" height="640" fetchpriority="high">
+        <img :src="card.avatar" :alt="seo.avatarAlt" width="640" height="640" fetchpriority="high" decoding="async">
         <div class="caption">
           <span class="signature">{{ t(card.alias, card.name) }}</span>
           <i aria-hidden="true"></i>

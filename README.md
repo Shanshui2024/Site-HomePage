@@ -10,6 +10,7 @@ Vue 3 + TypeScript + Vite 个人名片。项目、友链、游戏、番剧和留
 | --- | --- | --- |
 | 备案号、页脚链接、底部说明 | [footer.ts](src/content/footer.ts) | `footerLinks`、`footerNote` |
 | 名字、个签、头像、自我介绍、表情 | [site.ts](src/content/site.ts) | `card` |
+| 搜索标题、描述、关键词、头像 Alt、站点网址 | [site.ts](src/content/site.ts) | `seo` |
 | 博客、社交账号、邮箱、终端资料 | [site.ts](src/content/site.ts) | `links`、`terminal` |
 | 朋友和组织 | [friends.ts](src/content/friends.ts) | `friends`、`organizations` |
 | 项目展示 | [projects.ts](src/content/projects.ts) | `catalog` |
@@ -52,8 +53,15 @@ anime: [
 
 - [src/components/](src/components/) 是各区域的 Vue 组件，[src/styles/](src/styles/) 是样式。`global.css` 管主题和卡片外框，`home.css` 管名片正面，`footer.css` 管页脚。
 - `public/avatar.webp` 是方形头像，`public/favicon.ico` 是浏览器标签图标。
-- [index.html](index.html) 包含搜索和分享预览信息。换域名、站名或联系方式时同步检查这里。
+- [index.html](index.html) 是页面骨架，搜索和分享预览信息会在构建时从 [site.ts](src/content/site.ts) 的 `seo` 自动填入。
 - 右上角的叶子开关控制省电模式。按反引号键或点卡片右下角的终端图标可以打开旧版终端。
+
+## 搜索与分享
+
+- 标题、描述、关键词、头像 Alt 和站点网址都集中在 [site.ts](src/content/site.ts) 的 `seo` 里，描述建议保持 50-160 个字符。换域名时只改 `seo.url` 即可。
+- 构建时会生成一份和名片一致的静态内容（含 H1、简介、头像和链接），不执行 JS 的爬虫也能读到；Vue 加载后会接管页面，所以不会出现重复的 H1。
+- `robots.txt` 和 `sitemap.xml` 会在构建时按 `seo.url` 自动生成到 `dist/`，不需要手动维护。
+- 打开 JavaScript 时，中文、英文切换会同步更新 `<html lang>`；静态页面默认是 `zh-CN`。
 
 ## 本地与部署
 

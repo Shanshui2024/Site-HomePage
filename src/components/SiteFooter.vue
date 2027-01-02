@@ -16,5 +16,3 @@ defineProps<{ year: number }>()
     <small v-if="footerNote[lang]">{{ footerNote[lang] }}</small>
   </footer>
 </template>
-
-<style scoped src="../styles/footer.css"></style>

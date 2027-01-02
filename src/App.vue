@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { Languages, Moon, Sun, Monitor, Leaf, X, TerminalSquare, Check, Clock3, Link2, MessageSquareText, FolderCode, ArrowUpRight, Gamepad2, Clapperboard } from 'lucide-vue-next'
-import { card, links } from './content/site'
+import { card, links, seo } from './content/site'
 import { lang, t, theme, effects, dark } from './preferences'
 import Home from './components/Home.vue'
 import ProjectGallery from './components/ProjectGallery.vue'
@@ -50,6 +50,7 @@ function keys(event: KeyboardEvent) {
   }
 }
 const timer = window.setInterval(() => { now.value = new Date() }, 1000)
+document.title = seo.title
 onMounted(() => {
   document.addEventListener('pointerdown', outside)
   document.addEventListener('focusin', outside)
@@ -79,14 +80,13 @@ async function closePanel() {
   panel.value = null
   closing.value = false
 }
-watchEffect(() => { document.title = `${card.siteName} · ${card.alias} / ${card.name}` })
 </script>
 
 <template>
   <div class="site">
     <main class="card" aria-labelledby="name">
       <header ref="header" class="card-head">
-        <div class="brand"><span class="pixel" aria-hidden="true"></span>{{ card.siteName }}</div>
+        <a class="brand" href="./"><span class="pixel" aria-hidden="true"></span>{{ card.siteName }}</a>
         <div class="tools">
           <button class="icon" :aria-label="t('Switch to English', '切换到中文')" :title="t('Switch to English', '切换到中文')" @click="lang = lang === 'zh' ? 'en' : 'zh'; themeOpen = false"><Languages /></button>
           <button class="icon" :aria-label="t('外观', 'Theme')" :title="t('外观', 'Theme')" :aria-expanded="themeOpen" @click="themeOpen = !themeOpen">

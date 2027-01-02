@@ -14,6 +14,19 @@ export const card = {
   moods: ['( •̀ ω •́ )✧', '(˶ᵔ ᵕ ᵔ˶)', '٩(ˊᗜˋ*)و', '(｡•̀ᴗ-)✧', 'Z z z . . .'],
 }
 
+// 搜索与分享预览。index.html 里的标题、描述、关键词、Canonical、Open Graph、Twitter Card
+// 以及 JSON-LD 都会在构建时从这里自动填入，改这里就够了。
+// 描述建议保持在 50-160 个字符之间（中文和标点都算一个字符）。
+const siteUrl = 'https://shanshui.site/'
+export const seo = {
+  url: siteUrl,
+  title: `${card.siteName} · ${card.alias}-${card.name}`,
+  description: '山水小记是 Shanshui-山重水复的个人名片与主页：一个喜欢折腾的 Python 初学者，写点小工具、偶尔写写博客，也记录沿途的风景。这里有我的项目、友链和联系方式。',
+  keywords: '山水小记,山重水复,Shanshui,个人名片,个人主页,Python,Web开发,个人博客',
+  avatarAlt: '银发蓝焰、带猫耳的动漫风头像插画',
+  image: new URL(card.avatar.replace(/^\.\//, ''), siteUrl).href,
+}
+
 // 名片按钮和终端共用这些链接。value 是终端显示的文字，href 是点击后的地址。
 const email = '3381734705@qq.com'
 const blogUrl = 'https://blog.shanshui.site/'
